@@ -8,52 +8,17 @@
     {
       "address": "0x80188ED0",
       "name": "RWRP_EntityLockCamera",
-      "size": 444
-    },
-    {
-      "address": "0x8018908C",
-      "name": "EntityBreakable",
-      "size": 308
-    },
-    {
-      "address": "0x801891C0",
-      "name": "EntityRWarpRoom",
-      "size": 3292
+      "size": 256
     },
     {
       "address": "0x80189E9C",
       "name": "EntityWarpSmallRocks",
-      "size": 716
-    },
-    {
-      "address": "0x8018A168",
-      "name": "Random",
-      "size": 48
-    },
-    {
-      "address": "0x8018A198",
-      "name": "Update",
-      "size": 764
-    },
-    {
-      "address": "0x8018A494",
-      "name": "UpdateStageEntities",
-      "size": 264
+      "size": 308
     },
     {
       "address": "0x8018A59C",
       "name": "HitDetection",
-      "size": 4376
-    },
-    {
-      "address": "0x8018B6B4",
-      "name": "EntityDamageDisplay",
-      "size": 1700
-    },
-    {
-      "address": "0x8018BD58",
-      "name": "CreateEntityFromLayout",
-      "size": 196
+      "size": 2612
     },
     {
       "address": "0x8018BE1C",
@@ -63,77 +28,32 @@
     {
       "address": "0x8018BF34",
       "name": "CreateEntityWhenInHorizontalRange",
-      "size": 280
-    },
-    {
-      "address": "0x8018C04C",
-      "name": "FindFirstEntityToTheRight",
-      "size": 76
-    },
-    {
-      "address": "0x8018C098",
-      "name": "FindFirstEntityToTheLeft",
-      "size": 88
-    },
-    {
-      "address": "0x8018C0F0",
-      "name": "CreateEntitiesToTheRight",
-      "size": 252
-    },
-    {
-      "address": "0x8018C1EC",
-      "name": "CreateEntitiesToTheLeft",
-      "size": 276
-    },
-    {
-      "address": "0x8018C300",
-      "name": "FindFirstEntityAbove",
-      "size": 76
-    },
-    {
-      "address": "0x8018C34C",
-      "name": "FindFirstEntityBelow",
-      "size": 88
-    },
-    {
-      "address": "0x8018C3A4",
-      "name": "CreateEntitiesAbove",
-      "size": 252
-    },
-    {
-      "address": "0x8018C4A0",
-      "name": "CreateEntitiesBelow",
-      "size": 276
-    },
-    {
-      "address": "0x8018C5B4",
-      "name": "InitRoomEntities",
-      "size": 376
-    },
-    {
-      "address": "0x8018C72C",
-      "name": "UpdateRoomPosition",
-      "size": 180
-    },
-    {
-      "address": "0x8018C7E0",
-      "name": "CreateEntityFromCurrentEntity",
-      "size": 116
-    },
-    {
-      "address": "0x8018C854",
-      "name": "CreateEntityFromEntity",
-      "size": 124
-    },
-    {
-      "address": "0x8018C8D0",
-      "name": "EntityIsNearPlayer",
-      "size": 120
+      "size": 140
     },
     {
       "address": "0x8018C948",
       "name": "RWRP_EntityRedDoor",
-      "size": 3128
+      "size": 1680
+    },
+    {
+      "address": "0x8018CFD8",
+      "name": "func_8018CFD8",
+      "size": 96
+    },
+    {
+      "address": "0x8018D038",
+      "name": "func_8018D038",
+      "size": 724
+    },
+    {
+      "address": "0x8018D30C",
+      "name": "func_8018D30C",
+      "size": 444
+    },
+    {
+      "address": "0x8018D4C8",
+      "name": "func_8018D4C8",
+      "size": 184
     },
     {
       "address": "0x8018D580",
@@ -143,7 +63,12 @@
     {
       "address": "0x8018D5EC",
       "name": "DestroyEntitiesFromIndex",
-      "size": 124
+      "size": 16
+    },
+    {
+      "address": "0x8018D5FC",
+      "name": "func_8018D5FC",
+      "size": 108
     },
     {
       "address": "0x8018D668",
@@ -188,7 +113,7 @@
     {
       "address": "0x8018D990",
       "name": "UnkCollisionFunc3",
-      "size": 632
+      "size": 628
     },
     {
       "address": "0x8018DC08",
@@ -228,7 +153,7 @@
     {
       "address": "0x8018DF84",
       "name": "GetAnglePointToEntityShifted",
-      "size": 72
+      "size": 68
     },
     {
       "address": "0x8018DFCC",
@@ -278,12 +203,17 @@
     {
       "address": "0x8018E290",
       "name": "InitializeEntity",
-      "size": 252
+      "size": 72
+    },
+    {
+      "address": "0x8018E2D8",
+      "name": "func_8018E2D8",
+      "size": 176
     },
     {
       "address": "0x8018E38C",
       "name": "EntityDummy",
-      "size": 40
+      "size": 36
     },
     {
       "address": "0x8018E3B4",
@@ -293,22 +223,42 @@
     {
       "address": "0x8018E4DC",
       "name": "CheckFieldCollision",
-      "size": 344
+      "size": 200
+    },
+    {
+      "address": "0x8018E5A4",
+      "name": "func_8018E5A4",
+      "size": 48
+    },
+    {
+      "address": "0x8018E5D4",
+      "name": "func_8018E5D4",
+      "size": 96
     },
     {
       "address": "0x8018E634",
       "name": "GetPlayerCollisionWith",
-      "size": 836
+      "size": 668
+    },
+    {
+      "address": "0x8018E8D0",
+      "name": "func_8018E8D0",
+      "size": 168
     },
     {
       "address": "0x8018E978",
       "name": "ReplaceBreakableWithItemDrop",
-      "size": 184
+      "size": 96
+    },
+    {
+      "address": "0x8018E9D8",
+      "name": "func_8018E9D8",
+      "size": 84
     },
     {
       "address": "0x8018EA30",
       "name": "PrizeDropFall",
-      "size": 132
+      "size": 128
     },
     {
       "address": "0x8018EAB4",
@@ -358,32 +308,122 @@
     {
       "address": "0x8018F910",
       "name": "BlinkItem",
-      "size": 164
+      "size": 160
     },
     {
       "address": "0x8018F9B4",
       "name": "EntityEquipItemDrop",
-      "size": 1512
+      "size": 416
+    },
+    {
+      "address": "0x8018FB54",
+      "name": "func_8018FB54",
+      "size": 1096
     },
     {
       "address": "0x8018FF9C",
       "name": "BlitChar",
-      "size": 688
+      "size": 604
+    },
+    {
+      "address": "0x801901F8",
+      "name": "func_801901F8",
+      "size": 84
     },
     {
       "address": "0x8019024C",
       "name": "EntityRelicOrb",
-      "size": 2768
+      "size": 112
+    },
+    {
+      "address": "0x801902BC",
+      "name": "func_801902BC",
+      "size": 280
+    },
+    {
+      "address": "0x801903D4",
+      "name": "func_801903D4",
+      "size": 280
+    },
+    {
+      "address": "0x801904EC",
+      "name": "func_801904EC",
+      "size": 76
+    },
+    {
+      "address": "0x80190538",
+      "name": "func_80190538",
+      "size": 88
+    },
+    {
+      "address": "0x80190590",
+      "name": "func_80190590",
+      "size": 252
+    },
+    {
+      "address": "0x8019068C",
+      "name": "func_8019068C",
+      "size": 276
+    },
+    {
+      "address": "0x801907A0",
+      "name": "func_801907A0",
+      "size": 76
+    },
+    {
+      "address": "0x801907EC",
+      "name": "func_801907EC",
+      "size": 88
+    },
+    {
+      "address": "0x80190844",
+      "name": "func_80190844",
+      "size": 252
+    },
+    {
+      "address": "0x80190940",
+      "name": "func_80190940",
+      "size": 276
+    },
+    {
+      "address": "0x80190A54",
+      "name": "func_80190A54",
+      "size": 432
+    },
+    {
+      "address": "0x80190C04",
+      "name": "func_80190C04",
+      "size": 180
+    },
+    {
+      "address": "0x80190CB8",
+      "name": "func_80190CB8",
+      "size": 100
     },
     {
       "address": "0x80190D1C",
       "name": "EntityHeartDrop",
-      "size": 296
+      "size": 16
+    },
+    {
+      "address": "0x80190D2C",
+      "name": "func_80190D2C",
+      "size": 124
+    },
+    {
+      "address": "0x80190DA8",
+      "name": "func_80190DA8",
+      "size": 120
+    },
+    {
+      "address": "0x80190E20",
+      "name": "func_80190E20",
+      "size": 36
     },
     {
       "address": "0x80190E44",
       "name": "EntityMessageBox",
-      "size": 1372
+      "size": 1368
     },
     {
       "address": "0x801913A0",
@@ -418,57 +458,272 @@
     {
       "address": "0x8019199C",
       "name": "EntityOlroxDrool",
-      "size": 560
+      "size": 216
+    },
+    {
+      "address": "0x80191A74",
+      "name": "func_80191A74",
+      "size": 108
+    },
+    {
+      "address": "0x80191AE0",
+      "name": "func_80191AE0",
+      "size": 124
+    },
+    {
+      "address": "0x80191B5C",
+      "name": "func_80191B5C",
+      "size": 72
+    },
+    {
+      "address": "0x80191BA4",
+      "name": "func_80191BA4",
+      "size": 40
     },
     {
       "address": "0x80191BCC",
       "name": "UnkCollisionFunc5",
-      "size": 252
+      "size": 144
+    },
+    {
+      "address": "0x80191C5C",
+      "name": "func_80191C5C",
+      "size": 104
     },
     {
       "address": "0x80191CC8",
       "name": "UnkCollisionFunc4",
-      "size": 1408
+      "size": 172
+    },
+    {
+      "address": "0x80191D74",
+      "name": "func_80191D74",
+      "size": 60
+    },
+    {
+      "address": "0x80191DB0",
+      "name": "func_80191DB0",
+      "size": 52
+    },
+    {
+      "address": "0x80191DE4",
+      "name": "func_80191DE4",
+      "size": 68
+    },
+    {
+      "address": "0x80191E28",
+      "name": "func_80191E28",
+      "size": 48
+    },
+    {
+      "address": "0x80191E58",
+      "name": "func_80191E58",
+      "size": 44
+    },
+    {
+      "address": "0x80191E84",
+      "name": "func_80191E84",
+      "size": 632
+    },
+    {
+      "address": "0x801920FC",
+      "name": "func_801920FC",
+      "size": 332
     },
     {
       "address": "0x80192248",
       "name": "EntityIntenseExplosion",
-      "size": 256
+      "size": 156
+    },
+    {
+      "address": "0x801922E4",
+      "name": "func_801922E4",
+      "size": 96
+    },
+    {
+      "address": "0x80192344",
+      "name": "func_80192344",
+      "size": 4
     },
     {
       "address": "0x80192348",
       "name": "InitializeUnkEntity",
-      "size": 204
+      "size": 40
+    },
+    {
+      "address": "0x80192370",
+      "name": "func_80192370",
+      "size": 28
+    },
+    {
+      "address": "0x8019238C",
+      "name": "func_8019238C",
+      "size": 108
+    },
+    {
+      "address": "0x801923F8",
+      "name": "func_801923F8",
+      "size": 28
     },
     {
       "address": "0x80192414",
       "name": "MakeEntityFromId",
-      "size": 200
+      "size": 28
+    },
+    {
+      "address": "0x80192430",
+      "name": "func_80192430",
+      "size": 72
+    },
+    {
+      "address": "0x80192478",
+      "name": "func_80192478",
+      "size": 72
+    },
+    {
+      "address": "0x801924C0",
+      "name": "func_801924C0",
+      "size": 28
     },
     {
       "address": "0x801924DC",
       "name": "MakeExplosions",
-      "size": 184
+      "size": 60
+    },
+    {
+      "address": "0x80192518",
+      "name": "func_80192518",
+      "size": 124
     },
     {
       "address": "0x80192594",
       "name": "EntityBigRedFireball",
-      "size": 472
+      "size": 16
+    },
+    {
+      "address": "0x801925A4",
+      "name": "func_801925A4",
+      "size": 48
+    },
+    {
+      "address": "0x801925D4",
+      "name": "func_801925D4",
+      "size": 56
+    },
+    {
+      "address": "0x8019260C",
+      "name": "func_8019260C",
+      "size": 72
+    },
+    {
+      "address": "0x80192654",
+      "name": "func_80192654",
+      "size": 96
+    },
+    {
+      "address": "0x801926B4",
+      "name": "func_801926B4",
+      "size": 32
+    },
+    {
+      "address": "0x801926D4",
+      "name": "func_801926D4",
+      "size": 28
+    },
+    {
+      "address": "0x801926F0",
+      "name": "func_801926F0",
+      "size": 124
     },
     {
       "address": "0x8019276C",
       "name": "UnkRecursivePrimFunc1",
-      "size": 1504
+      "size": 24
+    },
+    {
+      "address": "0x80192784",
+      "name": "func_80192784",
+      "size": 252
+    },
+    {
+      "address": "0x80192880",
+      "name": "func_80192880",
+      "size": 40
+    },
+    {
+      "address": "0x801928A8",
+      "name": "func_801928A8",
+      "size": 296
+    },
+    {
+      "address": "0x801929D0",
+      "name": "func_801929D0",
+      "size": 344
+    },
+    {
+      "address": "0x80192B28",
+      "name": "func_80192B28",
+      "size": 548
     },
     {
       "address": "0x80192D4C",
       "name": "UnkRecursivePrimFunc2",
-      "size": 1792
+      "size": 288
+    },
+    {
+      "address": "0x80192E6C",
+      "name": "func_80192E6C",
+      "size": 184
+    },
+    {
+      "address": "0x80192F24",
+      "name": "func_80192F24",
+      "size": 132
+    },
+    {
+      "address": "0x80192FA8",
+      "name": "func_80192FA8",
+      "size": 348
+    },
+    {
+      "address": "0x80193104",
+      "name": "func_80193104",
+      "size": 128
+    },
+    {
+      "address": "0x80193184",
+      "name": "func_80193184",
+      "size": 220
+    },
+    {
+      "address": "0x80193260",
+      "name": "func_80193260",
+      "size": 280
+    },
+    {
+      "address": "0x80193378",
+      "name": "func_80193378",
+      "size": 164
+    },
+    {
+      "address": "0x8019341C",
+      "name": "func_8019341C",
+      "size": 48
     },
     {
       "address": "0x8019344C",
       "name": "ClutLerp",
-      "size": 504
+      "size": 32
+    },
+    {
+      "address": "0x8019346C",
+      "name": "func_8019346C",
+      "size": 40
+    },
+    {
+      "address": "0x80193494",
+      "name": "func_80193494",
+      "size": 432
     },
     {
       "address": "0x80193644",
@@ -483,12 +738,37 @@
     {
       "address": "0x8019390C",
       "name": "EntityStageNamePopup",
-      "size": 3204
+      "size": 1080
+    },
+    {
+      "address": "0x80193D44",
+      "name": "func_80193D44",
+      "size": 252
+    },
+    {
+      "address": "0x80193E40",
+      "name": "func_80193E40",
+      "size": 164
+    },
+    {
+      "address": "0x80193EE4",
+      "name": "func_80193EE4",
+      "size": 1512
+    },
+    {
+      "address": "0x801944CC",
+      "name": "func_801944CC",
+      "size": 196
     },
     {
       "address": "0x80194590",
       "name": "EntitySoulStealOrb",
-      "size": 916
+      "size": 492
+    },
+    {
+      "address": "0x8019477C",
+      "name": "func_8019477C",
+      "size": 424
     },
     {
       "address": "0x80194924",
@@ -508,7 +788,17 @@
     {
       "address": "0x801951F0",
       "name": "UnkPrimHelper",
-      "size": 1000
+      "size": 92
+    },
+    {
+      "address": "0x8019524C",
+      "name": "func_8019524C",
+      "size": 296
+    },
+    {
+      "address": "0x80195374",
+      "name": "func_80195374",
+      "size": 612
     },
     {
       "address": "0x801955D8",
@@ -533,7 +823,12 @@
     {
       "address": "0x8019585C",
       "name": "PrimResetNext",
-      "size": 224
+      "size": 116
+    },
+    {
+      "address": "0x801958D0",
+      "name": "func_801958D0",
+      "size": 108
     },
     {
       "address": "0x8019593C",
@@ -548,7 +843,7 @@
     {
       "address": "0x801959BC",
       "name": "PrimDecreaseBrightness",
-      "size": 100
+      "size": 96
     }
   ],
   "labels": []

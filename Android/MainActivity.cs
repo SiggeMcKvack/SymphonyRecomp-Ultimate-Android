@@ -192,6 +192,8 @@ namespace RecompOne.SoTN.Android
                 try { AndroidSettings.ApplyAtStartup(); }
                 catch (Exception ex) { Console.Error.WriteLine($"[Android] settings failed to apply: {ex.Message}"); }
 
+                CompanionEquipment.Register();
+
                 var cdPath = Settings.System.DiscPath;
                 Console.WriteLine($"[Android] Launching Entry.Run with CdPath = '{cdPath}'");
 
@@ -646,7 +648,10 @@ namespace RecompOne.SoTN.Android
                                 success ? $"Saved to slot {sl}" : $"Save failed: {err}",
                                 success ? ToastLength.Short : ToastLength.Long)?.Show())));
                 }
-                sheet.Back("Back", ShowMenuDialog).Show();
+                sheet.Section("Transfer")
+                    .Item("Export save state", "Copy .sav to storage", ShowExportStateMenu)
+                    .Item("Import save state", "Restore .sav from storage", ShowImportStateMenu)
+                    .Back("Back", ShowMenuDialog).Show();
             }
             catch (Exception ex)
             {
@@ -1830,6 +1835,20 @@ namespace RecompOne.SoTN.Android
                 return;
             }
 
+            if (requestCode >= ExportStateRequest + 1 && requestCode <= ExportStateRequest + 5)
+            {
+                if (resultCode == Result.Ok && data?.Data is { } outUri)
+                    ExportStateTo(requestCode - ExportStateRequest, outUri);
+                return;
+            }
+
+            if (requestCode >= ImportStateRequest + 1 && requestCode <= ImportStateRequest + 5)
+            {
+                if (resultCode == Result.Ok && data?.Data is { } inUri)
+                    ImportStateFrom(requestCode - ImportStateRequest, inUri);
+                return;
+            }
+
             if (requestCode == PickDiscFolderRequest)
             {
                 if (resultCode != Result.Ok || data?.Data is not { } treeUri)
@@ -2035,6 +2054,133 @@ namespace RecompOne.SoTN.Android
 
         private const int ExportCardRequest = 0x5EC0; // +card index
         private const int ImportCardRequest = 0x5EC2; // +card index
+        private const int ExportStateRequest = 0x5ED0; // +slot (1..5)
+        private const int ImportStateRequest = 0x5EE0; // +slot (1..5)
+
+        private void ShowExportStateMenu()
+        {
+            try
+            {
+                string baseDir = FilesDir?.Path ?? "/sdcard/Android/data/com.blacklabelhq.sotn/files";
+                var sheet = new MenuSheet(this, "Export save state", "Choose a slot to copy");
+                for (int i = 1; i <= 5; i++)
+                {
+                    int slot = i;
+                    sheet.Item($"Slot {slot}", SlotStamp(baseDir, slot), () => StartStateExport(baseDir, slot));
+                }
+                sheet.Back("Back", ShowSaveStateMenu).Show();
+            }
+            catch (Exception ex)
+            {
+                Toast.MakeText(this, $"Export error: {ex.Message}", ToastLength.Long)?.Show();
+            }
+        }
+
+        private void ShowImportStateMenu()
+        {
+            try
+            {
+                string baseDir = FilesDir?.Path ?? "/sdcard/Android/data/com.blacklabelhq.sotn/files";
+                var sheet = new MenuSheet(this, "Import save state", "Choose a slot to replace");
+                for (int i = 1; i <= 5; i++)
+                {
+                    int slot = i;
+                    sheet.Item($"Slot {slot}", SlotStamp(baseDir, slot), () => ConfirmStateImport(slot));
+                }
+                sheet.Back("Back", ShowSaveStateMenu).Show();
+            }
+            catch (Exception ex)
+            {
+                Toast.MakeText(this, $"Import error: {ex.Message}", ToastLength.Long)?.Show();
+            }
+        }
+
+        private void StartStateExport(string baseDir, int slot)
+        {
+            try
+            {
+                string path = SaveStateManager.GetSlotFilePath(baseDir, slot);
+                if (!File.Exists(path))
+                {
+                    Toast.MakeText(this, $"Slot {slot} is empty", ToastLength.Short)?.Show();
+                    return;
+                }
+                var intent = new Intent(Intent.ActionCreateDocument);
+                intent.AddCategory(Intent.CategoryOpenable);
+                intent.SetType("application/octet-stream");
+                intent.PutExtra(Intent.ExtraTitle, $"slot_{slot}.sav");
+                StartActivityForResult(intent, ExportStateRequest + slot);
+            }
+            catch (Exception ex)
+            {
+                Toast.MakeText(this, $"Could not open the file picker: {ex.Message}", ToastLength.Long)?.Show();
+            }
+        }
+
+        private void ConfirmStateImport(int slot)
+        {
+            MenuSheet.Confirm(this, $"Import slot {slot}",
+                $"Slot {slot} on this device will be replaced by the .sav file you choose. Any existing slot {slot} file will be backed up automatically.",
+                "Choose file", () =>
+                {
+                    try
+                    {
+                        var intent = new Intent(Intent.ActionOpenDocument);
+                        intent.AddCategory(Intent.CategoryOpenable);
+                        intent.SetType("*/*");
+                        StartActivityForResult(intent, ImportStateRequest + slot);
+                    }
+                    catch (Exception ex)
+                    {
+                        Toast.MakeText(this, $"Could not open the file picker: {ex.Message}", ToastLength.Long)?.Show();
+                    }
+                });
+        }
+
+        private void ExportStateTo(int slot, global::Android.Net.Uri uri)
+        {
+            try
+            {
+                string baseDir = FilesDir?.Path ?? "/sdcard/Android/data/com.blacklabelhq.sotn/files";
+                using var dst = ContentResolver?.OpenOutputStream(uri);
+                if (dst == null)
+                {
+                    Toast.MakeText(this, "That location could not be written to", ToastLength.Long)?.Show();
+                    return;
+                }
+                SaveStateTransfer.Export(baseDir, slot, dst);
+                dst.Flush();
+                Console.WriteLine($"[SaveState] Exported slot {slot} to {uri}");
+                Toast.MakeText(this, $"Slot {slot} exported", ToastLength.Short)?.Show();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"[SaveState] Export slot {slot} failed: {ex.Message}");
+                Toast.MakeText(this, $"Export failed: {ex.Message}", ToastLength.Long)?.Show();
+            }
+        }
+
+        private void ImportStateFrom(int slot, global::Android.Net.Uri uri)
+        {
+            try
+            {
+                string baseDir = FilesDir?.Path ?? "/sdcard/Android/data/com.blacklabelhq.sotn/files";
+                using var src = ContentResolver?.OpenInputStream(uri);
+                if (src == null)
+                {
+                    Toast.MakeText(this, "That file could not be opened", ToastLength.Long)?.Show();
+                    return;
+                }
+                string? backup = SaveStateTransfer.Import(baseDir, slot, src);
+                Console.WriteLine($"[SaveState] Imported slot {slot} from {uri}" + (backup != null ? $" (backup: {backup})" : ""));
+                Toast.MakeText(this, $"Slot {slot} imported", ToastLength.Short)?.Show();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"[SaveState] Import slot {slot} failed: {ex.Message}");
+                Toast.MakeText(this, $"Import failed: {ex.Message}", ToastLength.Long)?.Show();
+            }
+        }
 
         /// <summary>Raw PSX card image, the size every emulator agrees on.</summary>
         private const int CardSize = 0x20000;

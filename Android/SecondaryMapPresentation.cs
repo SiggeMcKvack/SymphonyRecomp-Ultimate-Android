@@ -134,8 +134,13 @@ namespace RecompOne.SoTN.Android
 
         private Tab _activeTab = Tab.Map;
         private CastleMapView? _mapView;
+        private LinearLayout? _feedbackBar;
+        private TextView? _feedbackText;
+        private WidgetButton? _confirmBtn;
+        private WidgetButton? _cancelBtn;
+        private WidgetButton? _resumeBtn;
         private ScrollView? _infoScroll;
-        private TextView? _infoText;
+        private LinearLayout? _infoContainer;
         private TextView? _titleView;
         private TextView? _coordsView;
         private WidgetButton? _tabMapBtn;
@@ -143,6 +148,9 @@ namespace RecompOne.SoTN.Android
         private WidgetButton? _tabRelicsBtn;
         private Handler? _handler;
         private Java.Lang.Runnable? _tick;
+        private int _selectedSlot = -1;
+        private string? _lastPanelKey;
+        private string? _lastFeedbackKey;
 
         public SecondaryMapPresentation(Context outerContext, Display display)
             : base(outerContext, display)
@@ -200,12 +208,36 @@ namespace RecompOne.SoTN.Android
             _mapView = new CastleMapView(Context!);
             body.AddView(_mapView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 
+            var infoHost = new LinearLayout(Context!) { Orientation = Orientation.Vertical };
+
+            _feedbackBar = new LinearLayout(Context!)
+            {
+                Orientation = Orientation.Horizontal,
+                Visibility = ViewStates.Gone
+            };
+            _feedbackBar.SetGravity(GravityFlags.CenterVertical);
+            _feedbackBar.SetBackgroundColor(MenuSheet.Slate);
+            _feedbackBar.SetPadding(20, 10, 20, 10);
+
+            _feedbackText = new TextView(Context!) { TextSize = 12f };
+            _feedbackText.SetTextColor(MenuSheet.Parchment);
+            _feedbackBar.AddView(_feedbackText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+
+            _confirmBtn = MakeActionButton("Confirm", MenuSheet.Gold, MenuSheet.Ink, () => CompanionEquipment.Confirm());
+            _cancelBtn = MakeActionButton("Cancel", MenuSheet.Blood, MenuSheet.Parchment, () => CompanionEquipment.CancelChange());
+            _resumeBtn = MakeActionButton("Resume", MenuSheet.GoldDim, MenuSheet.Parchment, () => CompanionEquipment.Close());
+            _feedbackBar.AddView(_confirmBtn);
+            _feedbackBar.AddView(_cancelBtn);
+            _feedbackBar.AddView(_resumeBtn);
+            infoHost.AddView(_feedbackBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+
             _infoScroll = new ScrollView(Context!) { Visibility = ViewStates.Gone };
-            _infoText = new TextView(Context!) { TextSize = 14f };
-            _infoText.SetTextColor(MenuSheet.Parchment);
-            _infoText.SetPadding(28, 20, 28, 20);
-            _infoScroll.AddView(_infoText);
-            body.AddView(_infoScroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+            _infoContainer = new LinearLayout(Context!) { Orientation = Orientation.Vertical };
+            _infoContainer.SetPadding(20, 14, 20, 20);
+            _infoScroll.AddView(_infoContainer);
+            infoHost.AddView(_infoScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+
+            body.AddView(infoHost, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 
             root.AddView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
             SetContentView(root);
@@ -229,10 +261,26 @@ namespace RecompOne.SoTN.Android
             return b;
         }
 
+        private WidgetButton MakeActionButton(string label, Color bg, Color fg, Action onClick)
+        {
+            var b = new WidgetButton(Context!) { Text = label, TextSize = 11f, Visibility = ViewStates.Gone };
+            b.SetAllCaps(false);
+            b.SetBackgroundColor(bg);
+            b.SetTextColor(fg);
+            b.SetPadding(14, 6, 14, 6);
+            var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
+            lp.SetMargins(8, 0, 0, 0);
+            b.LayoutParameters = lp;
+            b.Click += (_, _) => onClick();
+            return b;
+        }
+
         private void SelectTab(Tab tab)
         {
             _activeTab = tab;
+            _lastPanelKey = null;
             if (_mapView != null) _mapView.Visibility = tab == Tab.Map ? ViewStates.Visible : ViewStates.Gone;
+            if (_feedbackBar != null) _feedbackBar.Visibility = tab != Tab.Map ? ViewStates.Visible : ViewStates.Gone;
             if (_infoScroll != null) _infoScroll.Visibility = tab != Tab.Map ? ViewStates.Visible : ViewStates.Gone;
             UpdateTabStyles();
             RefreshAll();
@@ -255,14 +303,28 @@ namespace RecompOne.SoTN.Android
         private void RefreshAll()
         {
             _mapView?.PollAndInvalidate(_titleView, _coordsView);
-            if (_activeTab == Tab.Equipment && _infoText != null)
-            {
-                _infoText.Text = BuildEquipmentText();
-            }
-            else if (_activeTab == Tab.Relics && _infoText != null)
-            {
-                _infoText.Text = BuildRelicsText();
-            }
+            if (_activeTab == Tab.Map) return;
+
+            UpdateFeedbackBar();
+            if (_activeTab == Tab.Equipment)
+                RebuildEquipmentPanel();
+            else if (_activeTab == Tab.Relics)
+                RebuildRelicsPanel();
+        }
+
+        private void UpdateFeedbackBar()
+        {
+            var fb = CompanionEquipment.Feedback;
+            bool menuOpen = false;
+            try { menuOpen = RecompOne.Runtime.Runtime.Mem != null && Game.MenuOpen; } catch { }
+            string key = $"{fb.Message}|{fb.Busy}|{fb.CanConfirm}|{menuOpen}";
+            if (key == _lastFeedbackKey) return;
+            _lastFeedbackKey = key;
+
+            if (_feedbackText != null) _feedbackText.Text = fb.Message;
+            if (_confirmBtn != null) _confirmBtn.Visibility = fb.CanConfirm && !fb.Busy ? ViewStates.Visible : ViewStates.Gone;
+            if (_cancelBtn != null) _cancelBtn.Visibility = fb.CanConfirm && !fb.Busy ? ViewStates.Visible : ViewStates.Gone;
+            if (_resumeBtn != null) _resumeBtn.Visibility = menuOpen && !fb.Busy ? ViewStates.Visible : ViewStates.Gone;
         }
 
         private static string FormatEnum<T>(int id) where T : struct, Enum =>
@@ -270,63 +332,230 @@ namespace RecompOne.SoTN.Android
                 ? Regex.Replace(((T)Enum.ToObject(typeof(T), id)).ToString(), "(?<=[a-z0-9])(?=[A-Z])", " ")
                 : $"#{id}";
 
-        private static string BuildEquipmentText()
+        private void ShowStatusMessage(string message, string key)
         {
+            if (key == _lastPanelKey || _infoContainer == null) return;
+            _lastPanelKey = key;
+            _infoContainer.RemoveAllViews();
+            var tv = new TextView(Context!) { Text = message, TextSize = 14f };
+            tv.SetTextColor(MenuSheet.Mist);
+            tv.SetPadding(8, 12, 8, 12);
+            _infoContainer.AddView(tv);
+        }
+
+        private void RebuildEquipmentPanel()
+        {
+            if (_infoContainer == null) return;
             try
             {
                 if (RecompOne.Runtime.Runtime.Mem == null || !Game.InGame || Game.IsLoading)
-                    return "Waiting for gameplay...";
+                {
+                    ShowStatusMessage("Waiting for gameplay...", "eq:wait");
+                    return;
+                }
                 if (Game.Character != PlayableCharacter.Alucard || Game.InPrologue())
-                    return "Equipment is available when playing as Alucard.";
+                {
+                    ShowStatusMessage("Equipment is available when playing as Alucard.", "eq:alucard");
+                    return;
+                }
+
+                var sb = new System.Text.StringBuilder();
+                sb.Append($"eq:{Player.Level}:{Player.Hp}/{Player.HpMax}:{Player.Mp}/{Player.MpMax}:{Player.Gold}:{_selectedSlot}:");
+                for (int s = 0; s < 7; s++) sb.Append(Inventory.GetWornEquipment(s)).Append(',');
+                if (_selectedSlot is >= 0 and < 2)
+                {
+                    for (int i = 1; i < Inventory.HandItemCount; i++)
+                    {
+                        int c = Inventory.GetHandCount(i);
+                        if (c > 0) sb.Append(i).Append('=').Append(c).Append(';');
+                    }
+                }
+                else if (_selectedSlot is >= 2 and < 7)
+                {
+                    for (int i = 0; i < Inventory.BodyItemCount; i++)
+                    {
+                        if (!CompanionEquipment.Compatible(_selectedSlot, i)) continue;
+                        int c = Inventory.GetBodyCount(i);
+                        if (c > 0) sb.Append(i).Append('=').Append(c).Append(';');
+                    }
+                }
+                string key = sb.ToString();
+                if (key == _lastPanelKey) return;
+                _lastPanelKey = key;
+
+                _infoContainer.RemoveAllViews();
+                var stats = new TextView(Context!)
+                {
+                    Text = $"Lv {Player.Level}  |  HP {Player.Hp}/{Player.HpMax}  |  MP {Player.Mp}/{Player.MpMax}  |  Gold {Player.Gold}",
+                    TextSize = 13f
+                };
+                stats.SetTextColor(MenuSheet.Gold);
+                stats.SetPadding(8, 4, 8, 12);
+                _infoContainer.AddView(stats);
 
                 string[] slots = ["Right Hand", "Left Hand", "Head", "Armor", "Cloak", "Accessory 1", "Accessory 2"];
-                var lines = new List<string>
-                {
-                    $"Lv {Player.Level}  |  HP {Player.Hp}/{Player.HpMax}  |  MP {Player.Mp}/{Player.MpMax}  |  Gold {Player.Gold}",
-                    ""
-                };
                 for (int i = 0; i < slots.Length; i++)
                 {
-                    int id = (int)Inventory.GetWornEquipment(i);
-                    string name = i < 2 ? FormatEnum<HandItem>(id) : FormatEnum<BodyItem>(id);
-                    lines.Add($"{slots[i]}:  {name}");
+                    int slot = i;
+                    int wornId = (int)Inventory.GetWornEquipment(slot);
+                    string wornName = slot < 2 ? FormatEnum<HandItem>(wornId) : FormatEnum<BodyItem>(wornId);
+                    bool expanded = _selectedSlot == slot;
+
+                    var row = MakePanelRow($"{(expanded ? "▾" : "▸")} {slots[slot]}", wornName, expanded, () =>
+                    {
+                        _selectedSlot = _selectedSlot == slot ? -1 : slot;
+                        _lastPanelKey = null;
+                        RebuildEquipmentPanel();
+                    });
+                    _infoContainer.AddView(row);
+
+                    if (!expanded) continue;
+
+                    int emptyId = CompanionEquipment.EmptyForSlot(slot);
+                    if (wornId != emptyId)
+                    {
+                        _infoContainer.AddView(MakeItemRow("  Unequip (Empty)", "", false, () =>
+                            CompanionEquipment.BeginChange(slot, emptyId)));
+                    }
+
+                    if (slot < 2)
+                    {
+                        for (int id = 1; id < Inventory.HandItemCount; id++)
+                        {
+                            int count = Inventory.GetHandCount(id);
+                            if (count <= 0) continue;
+                            int itemId = id;
+                            bool isWorn = wornId == itemId;
+                            _infoContainer.AddView(MakeItemRow($"  {FormatEnum<HandItem>(itemId)}", $"x{count}", isWorn, () =>
+                                CompanionEquipment.BeginChange(slot, itemId)));
+                        }
+                    }
+                    else
+                    {
+                        for (int id = 0; id < Inventory.BodyItemCount; id++)
+                        {
+                            if (id == emptyId || !CompanionEquipment.Compatible(slot, id)) continue;
+                            int count = Inventory.GetBodyCount(id);
+                            if (count <= 0) continue;
+                            int itemId = id;
+                            bool isWorn = wornId == itemId;
+                            _infoContainer.AddView(MakeItemRow($"  {FormatEnum<BodyItem>(itemId)}", $"x{count}", isWorn, () =>
+                                CompanionEquipment.BeginChange(slot, itemId)));
+                        }
+                    }
                 }
-                return string.Join("\n", lines);
             }
             catch
             {
-                return "Waiting for gameplay...";
+                ShowStatusMessage("Waiting for gameplay...", "eq:err");
             }
         }
 
-        private static string BuildRelicsText()
+        private void RebuildRelicsPanel()
         {
+            if (_infoContainer == null) return;
             try
             {
                 if (RecompOne.Runtime.Runtime.Mem == null || !Game.InGame || Game.IsLoading)
-                    return "Waiting for gameplay...";
+                {
+                    ShowStatusMessage("Waiting for gameplay...", "rel:wait");
+                    return;
+                }
                 if (Game.Character != PlayableCharacter.Alucard || Game.InPrologue())
-                    return "Relics are available when playing as Alucard.";
+                {
+                    ShowStatusMessage("Relics are available when playing as Alucard.", "rel:alucard");
+                    return;
+                }
 
-                var lines = new List<string>();
+                var sb = new System.Text.StringBuilder("rel:");
+                var owned = new List<(int Id, bool Active)>();
                 for (int id = 0; id < Inventory.RelicCount; id++)
                 {
                     if (id is 23 or 24) continue;
                     byte val = Inventory.GetRelic(id);
                     if ((val & 1) == 0) continue;
                     bool on = Inventory.IsRelicActive(id);
-                    lines.Add($"{(on ? "[ON] " : "[OFF]")} {FormatEnum<Relic>(id)}");
+                    owned.Add((id, on));
+                    sb.Append(id).Append(on ? '1' : '0').Append(',');
                 }
-                return lines.Count > 0 ? string.Join("\n", lines) : "No relics collected yet.";
+                string key = sb.ToString();
+                if (key == _lastPanelKey) return;
+                _lastPanelKey = key;
+
+                _infoContainer.RemoveAllViews();
+                if (owned.Count == 0)
+                {
+                    var empty = new TextView(Context!) { Text = "No relics collected yet.", TextSize = 14f };
+                    empty.SetTextColor(MenuSheet.Mist);
+                    empty.SetPadding(8, 12, 8, 12);
+                    _infoContainer.AddView(empty);
+                    return;
+                }
+
+                foreach (var (relicId, active) in owned)
+                {
+                    int id = relicId;
+                    bool isOn = active;
+                    _infoContainer.AddView(MakePanelRow(
+                        FormatEnum<Relic>(id),
+                        isOn ? "[ON]" : "[OFF]",
+                        isOn,
+                        () => CompanionEquipment.BeginRelicChange(id, isOn ? 1 : 0)));
+                }
             }
             catch
             {
-                return "Waiting for gameplay...";
+                ShowStatusMessage("Waiting for gameplay...", "rel:err");
             }
+        }
+
+        private LinearLayout MakePanelRow(string label, string value, bool highlighted, Action onClick)
+        {
+            var row = new LinearLayout(Context!) { Orientation = Orientation.Horizontal, Clickable = true };
+            row.SetGravity(GravityFlags.CenterVertical);
+            row.SetPadding(14, 12, 14, 12);
+            row.SetBackgroundColor(highlighted ? MenuSheet.Slate : Color.Transparent);
+
+            var left = new TextView(Context!) { Text = label, TextSize = 14f };
+            left.SetTextColor(highlighted ? MenuSheet.Gold : MenuSheet.Parchment);
+            row.AddView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+
+            if (!string.IsNullOrEmpty(value))
+            {
+                var right = new TextView(Context!) { Text = value, TextSize = 13f };
+                right.SetTextColor(highlighted ? MenuSheet.Gold : MenuSheet.Mist);
+                row.AddView(right);
+            }
+
+            row.Click += (_, _) => onClick();
+            return row;
+        }
+
+        private LinearLayout MakeItemRow(string label, string countText, bool worn, Action onClick)
+        {
+            var row = new LinearLayout(Context!) { Orientation = Orientation.Horizontal, Clickable = true };
+            row.SetGravity(GravityFlags.CenterVertical);
+            row.SetPadding(28, 10, 14, 10);
+            row.SetBackgroundColor(Color.ParseColor("#0F1426"));
+
+            var left = new TextView(Context!) { Text = worn ? $"{label} (Equipped)" : label, TextSize = 13f };
+            left.SetTextColor(worn ? MenuSheet.Gold : MenuSheet.Parchment);
+            row.AddView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+
+            if (!string.IsNullOrEmpty(countText))
+            {
+                var right = new TextView(Context!) { Text = countText, TextSize = 12f };
+                right.SetTextColor(MenuSheet.Mist);
+                row.AddView(right);
+            }
+
+            row.Click += (_, _) => onClick();
+            return row;
         }
 
         protected override void OnStop()
         {
+            CompanionEquipment.CancelPending();
             if (_handler != null && _tick != null)
             {
                 _handler.RemoveCallbacks(_tick);

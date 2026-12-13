@@ -150,3 +150,7 @@ public static partial class SoTN_bo4
     public static void func_801BB288(CpuContext c, IMemory m) => Dispatcher.Call(c, m, 0x801BB288u);
     public static void func_801BB4AC(CpuContext c, IMemory m) => Dispatcher.Call(c, m, 0x801BB4ACu);
 }
+public static partial class SoTN_rwrp
+{
+    public static void FindFirstEntityBelow_rwrp(CpuContext c, IMemory m) => Dispatcher.Call(c, m, 0x8018C34Cu);
+}
