@@ -8,7 +8,13 @@
     <img src="https://img.shields.io/badge/Platform-Android%20arm64--v8a-blue?style=for-the-badge&logo=android" alt="Platform: Android arm64-v8a">
   </a>
   <img src="https://img.shields.io/badge/Graphics-OpenGL%20ES%201080p%2060FPS-red?style=for-the-badge&logo=opengl" alt="OpenGL ES 1080p 60FPS">
-  <img src="https://img.shields.io/badge/Updates-Obtainium%20Ready-purple?style=for-the-badge" alt="Obtainium Ready">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android">
+    <img src="https://img.shields.io/badge/Updates-Obtainium%20Ready-purple?style=for-the-badge" alt="Obtainium Ready">
+  </a>
+  <img src="https://img.shields.io/badge/Verified-Retroid%20Pocket%205-blueviolet?style=for-the-badge" alt="Verified on Retroid Pocket 5">
+  <a href="https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/blob/android-port-ultimate/LICENSE">
+    <img src="https://img.shields.io/github/license/dmillerzx/SymphonyRecomp-Ultimate-Android?style=for-the-badge&color=lightgrey" alt="License">
+  </a>
   <a href="https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/issues">
     <img src="https://img.shields.io/github/issues/dmillerzx/SymphonyRecomp-Ultimate-Android?style=for-the-badge&color=orange" alt="GitHub Issues">
   </a>
