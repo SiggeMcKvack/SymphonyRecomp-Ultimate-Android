@@ -67,8 +67,8 @@ public static class DiscCheck
                         if (entry != 0x800E3008u)
                         {
                             return entry == 0x800E3988u
-                                ? "Unpatched vanilla USA disc detected. This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue)."
-                                : $"Incompatible DRA.BIN entry (0x{entry:X8}). This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue).";
+                                ? "Unpatched vanilla USA disc detected. This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue or .chd)."
+                                : $"Incompatible DRA.BIN entry (0x{entry:X8}). This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue or .chd).";
                         }
                     }
                 }

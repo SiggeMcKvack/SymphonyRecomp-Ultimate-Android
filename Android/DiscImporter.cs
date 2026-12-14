@@ -114,18 +114,22 @@ namespace RecompOne.SoTN.Android
             });
         }
 
+        private static bool IsChd(string path) =>
+            path.EndsWith(".chd", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
-        /// Cheap check used on every launch: the cue exists and each track it names sits
-        /// beside it with real bytes in it. Deliberately avoids parsing the ISO, which would
-        /// add a noticeable pause to startup.
+        /// Cheap check used on every launch: a .chd exists with bytes in it, or a cue exists and
+        /// each track it names sits beside it with real bytes in it. Deliberately avoids parsing
+        /// the ISO, which would add a noticeable pause to startup.
         /// </summary>
-        public static bool LooksComplete(string cuePath)
+        public static bool LooksComplete(string discPath)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(cuePath) || !File.Exists(cuePath)) return false;
-                string dir = Path.GetDirectoryName(cuePath) ?? "";
-                var tracks = ReferencedTracks(File.ReadAllText(cuePath));
+                if (string.IsNullOrWhiteSpace(discPath) || !File.Exists(discPath)) return false;
+                if (IsChd(discPath)) return new FileInfo(discPath).Length > 0;
+                string dir = Path.GetDirectoryName(discPath) ?? "";
+                var tracks = ReferencedTracks(File.ReadAllText(discPath));
                 if (tracks.Count == 0) return false;
 
                 foreach (var t in tracks)
@@ -143,19 +147,26 @@ namespace RecompOne.SoTN.Android
         /// the North American Symphony of the Night. Returns null when the disc is good, or a
         /// player-facing explanation when it is not.
         /// </summary>
-        public static string? Validate(string cuePath)
+        public static string? Validate(string discPath)
         {
-            if (!File.Exists(cuePath)) return "The .cue file could not be found.";
+            if (!File.Exists(discPath)) return "The disc file could not be found.";
 
             DiscFs? fs = null;
             try
             {
-                fs = DiscFs.Open(cuePath);
+                fs = DiscFs.Open(discPath);
+            }
+            catch (NotSupportedException e) when (IsChd(discPath))
+            {
+                // ChdFile names the unsupported version or codec; pass that on.
+                return $"That .chd uses a format this app cannot read ({e.Message}). Recreate it with a current chdman: chdman createcd -i disc.cue -o disc.chd";
             }
             catch
             {
                 fs?.Dispose();
-                return "That .cue could not be read as a disc image. Check that its .bin tracks were selected too.";
+                return IsChd(discPath)
+                    ? "That .chd could not be read as a disc image."
+                    : "That .cue could not be read as a disc image. Check that its .bin tracks were selected too.";
             }
 
             try
@@ -171,8 +182,8 @@ namespace RecompOne.SoTN.Android
                             if (entry != 0x800E3008u)
                             {
                                 return entry == 0x800E3988u
-                                    ? "Unpatched vanilla USA disc detected. This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue)."
-                                    : $"Incompatible DRA.BIN entry (0x{entry:X8}). This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue).";
+                                    ? "Unpatched vanilla USA disc detected. This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue or .chd)."
+                                    : $"Incompatible DRA.BIN entry (0x{entry:X8}). This build requires Castlevania: Symphony of the Night (Ultimate v1.5) (.bin/.cue or .chd).";
                             }
                         }
                     }
@@ -195,11 +206,15 @@ namespace RecompOne.SoTN.Android
             foreach (var dir in SearchDirs(context))
             {
                 if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) continue;
-                string[] cues;
-                try { cues = Directory.GetFiles(dir, "*.cue"); } catch { continue; }
+                string[] discs;
+                try { discs = Directory.GetFiles(dir)
+                        .Where(f => f.EndsWith(".cue", StringComparison.OrdinalIgnoreCase) || IsChd(f))
+                        .OrderBy(f => IsChd(f)) // cue first, as before
+                        .ToArray(); }
+                catch { continue; }
 
-                foreach (var cue in cues)
-                    if (LooksComplete(cue) && Validate(cue) == null) return cue;
+                foreach (var disc in discs)
+                    if (LooksComplete(disc) && Validate(disc) == null) return disc;
             }
             return null;
         }
@@ -217,7 +232,8 @@ namespace RecompOne.SoTN.Android
         public sealed class ImportResult
         {
             public bool Success { get; init; }
-            public string? CuePath { get; init; }
+            /// <summary>The imported .cue or .chd, ready to use as the disc path.</summary>
+            public string? DiscPath { get; init; }
             public string? Error { get; init; }
         }
 
@@ -237,17 +253,32 @@ namespace RecompOne.SoTN.Android
                               : $"{bytes / (double)(1L << 20):0} MB";
 
         /// <summary>
-        /// Copies a chosen cue and its tracks into app storage, rewrites the cue to match what
-        /// was written, and verifies the result before accepting it.
+        /// Copies a chosen cue and its tracks, or a .chd, into app storage (rewriting the cue to
+        /// match what was written) and verifies the result before accepting it. A picked folder
+        /// can hold several candidates (another game's .chd, a vanilla dump), so the cue is tried
+        /// first and then each .chd, until one validates.
         /// </summary>
         /// <param name="progress">Called with a status line and 0-100 completion.</param>
         public static ImportResult Import(Context context, IReadOnlyList<Picked> picked,
                                           Action<string, int> progress, CancellationToken cancel = default)
         {
             var cue = picked.FirstOrDefault(p => p.Name.EndsWith(".cue", StringComparison.OrdinalIgnoreCase));
-            if (cue == null)
-                return Fail("No .cue file was selected. Pick the .cue together with its .bin tracks.");
+            var chds = picked.Where(p => IsChd(p.Name)).ToList();
+            if (cue == null && chds.Count == 0)
+                return Fail("No disc file was selected. Pick a .chd, or the .cue together with its .bin tracks.");
 
+            ImportResult? last = cue != null ? ImportCue(context, picked, cue, progress, cancel) : null;
+            foreach (var chd in chds)
+            {
+                if (last is { Success: true } || cancel.IsCancellationRequested) break;
+                last = Copy(context, new List<Picked> { chd }, null, null, progress, cancel);
+            }
+            return last!;
+        }
+
+        private static ImportResult ImportCue(Context context, IReadOnlyList<Picked> picked, Picked cue,
+                                              Action<string, int> progress, CancellationToken cancel)
+        {
             // Read the cue first: it names the tracks, so it decides what else has to come along.
             string cueText;
             try
@@ -276,6 +307,17 @@ namespace RecompOne.SoTN.Android
             if (missing.Count > 0)
                 return Fail($"These tracks are named by the .cue but were not selected:\n\n{string.Join("\n", missing)}\n\nSelect the .cue and every .bin together.");
 
+            return Copy(context, matched, cue, cueText, progress, cancel);
+        }
+
+        /// <summary>
+        /// Copies <paramref name="matched"/> into a staging folder, writes the rewritten cue when
+        /// there is one, validates, and swaps the result into place. With no cue the single file
+        /// copied (a .chd) is the disc itself.
+        /// </summary>
+        private static ImportResult Copy(Context context, List<Picked> matched, Picked? cue, string? cueText,
+                                         Action<string, int> progress, CancellationToken cancel)
+        {
             string target = TargetDir(context);
             long needed = matched.Sum(m => Math.Max(0, m.Size)) + FreeSpaceMargin;
             long free = AvailableBytes(target);
@@ -333,11 +375,12 @@ namespace RecompOne.SoTN.Android
 
                 // Point the cue at the names actually written, then verify the whole thing.
                 progress("Checking the disc", 99);
-                string cueName = SafeName(cue.Name);
-                string cuePath = Path.Combine(staging, cueName);
-                File.WriteAllText(cuePath, RewriteCue(cueText, written), new UTF8Encoding(false));
+                string discName = cue != null ? SafeName(cue.Name) : written[0];
+                string discPath = Path.Combine(staging, discName);
+                if (cue != null)
+                    File.WriteAllText(discPath, RewriteCue(cueText!, written), new UTF8Encoding(false));
 
-                if (Validate(cuePath) is { } problem)
+                if (Validate(discPath) is { } problem)
                 {
                     TryDelete(staging);
                     return Fail(problem);
@@ -347,7 +390,7 @@ namespace RecompOne.SoTN.Android
                 if (Directory.Exists(target)) Directory.Delete(target, true);
                 Directory.Move(staging, target);
 
-                return new ImportResult { Success = true, CuePath = Path.Combine(target, cueName) };
+                return new ImportResult { Success = true, DiscPath = Path.Combine(target, discName) };
             }
             catch (System.OperationCanceledException)
             {

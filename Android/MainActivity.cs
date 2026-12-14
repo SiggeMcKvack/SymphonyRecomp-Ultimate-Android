@@ -1610,7 +1610,7 @@ namespace RecompOne.SoTN.Android
 
         /// <summary>
         /// Points CdPath at a usable disc if one can be found, and reports whether it managed to.
-        /// Kept cheap - it only confirms the cue and its tracks are present, since parsing the
+        /// Kept cheap - it only confirms the .chd, or the cue and its tracks, are present, since parsing the
         /// ISO on every launch would add a visible pause before the splash.
         /// </summary>
         private bool ResolveDisc()
@@ -1671,7 +1671,7 @@ namespace RecompOne.SoTN.Android
             {
                 Text = error ?? "This app contains no game data. To play, provide your own pre-patched copy of "
                      + "Castlevania: Symphony of the Night (Ultimate v1.5).\n\n"
-                     + "Select the .cue file and both .bin tracks together. They are copied into "
+                     + "Select a .chd file, or the .cue file and both .bin tracks together. They are copied into "
                      + "the app once, so this is only asked for on the first run.",
                 TextSize = 13.5f,
             };
@@ -1795,7 +1795,7 @@ namespace RecompOne.SoTN.Android
             {
                 Console.Error.WriteLine($"[Android] Could not open the file picker: {ex.Message}");
                 RestartDiscSetup($"This device could not open a file picker ({ex.Message}). "
-                               + "Copy your .cue and .bin files into:\n\n" + DiscImporter.TargetDir(this)
+                               + "Copy your .chd, or .cue and .bin files, into:\n\n" + DiscImporter.TargetDir(this)
                                + "\n\nthen reopen the app.");
             }
         }
@@ -1812,7 +1812,7 @@ namespace RecompOne.SoTN.Android
             {
                 Console.Error.WriteLine($"[Android] Could not open the folder picker: {ex.Message}");
                 RestartDiscSetup($"This device could not open a folder picker ({ex.Message}). "
-                               + "Try 'Choose disc files' or copy your .cue and .bin files into:\n\n"
+                               + "Try 'Choose disc files' or copy your .chd, or .cue and .bin files, into:\n\n"
                                + DiscImporter.TargetDir(this));
             }
         }
@@ -1860,7 +1860,7 @@ namespace RecompOne.SoTN.Android
                 var folderPicked = CollectPickedFromTree(treeUri);
                 if (folderPicked.Count == 0)
                 {
-                    RestartDiscSetup("No .cue or .bin files were found in that folder. Pick the folder containing your Ultimate v1.5 .cue and .bin files.");
+                    RestartDiscSetup("No .chd, .cue or .bin files were found in that folder. Pick the folder containing your Ultimate v1.5 disc files.");
                     return;
                 }
 
@@ -1937,7 +1937,7 @@ namespace RecompOne.SoTN.Android
             return result;
         }
 
-        /// <summary>Enumerates .cue and .bin files inside a folder picked via ACTION_OPEN_DOCUMENT_TREE.</summary>
+        /// <summary>Enumerates .chd, .cue and .bin files inside a folder picked via ACTION_OPEN_DOCUMENT_TREE.</summary>
         private List<DiscImporter.Picked> CollectPickedFromTree(global::Android.Net.Uri treeUri)
         {
             var result = new List<DiscImporter.Picked>();
@@ -1965,7 +1965,8 @@ namespace RecompOne.SoTN.Android
 
                     if (string.IsNullOrEmpty(docId) || string.IsNullOrEmpty(name)) continue;
                     string ext = System.IO.Path.GetExtension(name);
-                    if (!ext.Equals(".cue", StringComparison.OrdinalIgnoreCase) &&
+                    if (!ext.Equals(".chd", StringComparison.OrdinalIgnoreCase) &&
+                        !ext.Equals(".cue", StringComparison.OrdinalIgnoreCase) &&
                         !ext.Equals(".bin", StringComparison.OrdinalIgnoreCase))
                     {
                         continue;
@@ -2011,11 +2012,11 @@ namespace RecompOne.SoTN.Android
 
                 RunOnUiThread(() =>
                 {
-                    if (result.Success && result.CuePath != null)
+                    if (result.Success && result.DiscPath != null)
                     {
                         try
                         {
-                            Settings.System.DiscPath = result.CuePath;
+                            Settings.System.DiscPath = result.DiscPath;
                             Settings.Save();
                         }
                         catch (Exception ex)
@@ -2023,7 +2024,7 @@ namespace RecompOne.SoTN.Android
                             Console.Error.WriteLine($"[Android] Could not save the disc path: {ex.Message}");
                         }
 
-                        Console.WriteLine($"[Android] Disc imported: {result.CuePath}");
+                        Console.WriteLine($"[Android] Disc imported: {result.DiscPath}");
                         _discSetupDialog?.Dismiss();
                         _discSetupDialog = null;
                         _discGate.Set(); // release the game thread

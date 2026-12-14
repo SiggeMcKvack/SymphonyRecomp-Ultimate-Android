@@ -39,7 +39,7 @@
 > * **Android Releases Only**: We do **not** publish Windows, Linux, or macOS releases from this repository. Upstream desktop work lives at **BlackLabelHQ** and the upstream Android port lives at [sergiomanzur/SymphonyRecomp](https://github.com/sergiomanzur/SymphonyRecomp) / [sergiomanzur/RecompOne](https://github.com/sergiomanzur/RecompOne).
 > * **SOTN Ultimate v1.5 Credit**: All Ultimate gameplay enhancements, Saturn content, PSP dub/script, and ROM hack patches belong to **[renanbianchi/sotn-ultimate](https://github.com/renanbianchi/sotn-ultimate)** (*Castlevania: SotN Ultimate*).
 > * **Issue Reporting**: Please report Android-specific issues on [dmillerzx/SymphonyRecomp-Ultimate-Android/issues](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/issues) rather than upstream `BlackLabelHQ`, `sergiomanzur`, `renanbianchi/sotn-ultimate`, or SOTN Decomp trackers.
-> * **No Game Assets (Pre-Patched Ultimate v1.5 Disc Required)**: This repository and its releases contain **no game data**. You must supply your own **pre-patched Castlevania: Symphony of the Night (Ultimate v1.5)** `.bin`/`.cue` disc image built using [renanbianchi/sotn-ultimate](https://github.com/renanbianchi/sotn-ultimate) (unpatched vanilla USA dumps are not supported).
+> * **No Game Assets (Pre-Patched Ultimate v1.5 Disc Required)**: This repository and its releases contain **no game data**. You must supply your own **pre-patched Castlevania: Symphony of the Night (Ultimate v1.5)** `.bin`/`.cue` or `.chd` disc image built using [renanbianchi/sotn-ultimate](https://github.com/renanbianchi/sotn-ultimate) (unpatched vanilla USA dumps are not supported).
 
 > [!TIP]
 > **Save Data & Checksum Verification**: Save files, memory cards, and runtime logs live in `/sdcard/Android/data/com.blacklabelhq.sotn/files/` (back up this folder before uninstalling if a signing key ever rotates). Every release includes a `.sha256` file (`sha256sum -c com.blacklabelhq.sotn-Signed.apk.sha256`).
@@ -74,7 +74,7 @@
 ### 🎮 Android Quick Start & Hardware Compatibility
 
 1. **Download**: Grab `com.blacklabelhq.sotn-Signed.apk` from [GitHub Releases](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/releases/latest).
-2. **Disc Import (In-App Picker)**: On first launch, use **Choose disc folder** (recommended on Android 13+ if `Downloads` hides `.bin`/`.cue` files) or **Choose disc files** to select your **pre-patched Castlevania: Symphony of the Night (Ultimate v1.5)** `.cue` and `.bin` files from anywhere on internal storage or MicroSD. The app copies and indexes them into app-private storage once.
+2. **Disc Import (In-App Picker)**: On first launch, use **Choose disc folder** (recommended on Android 13+ if `Downloads` hides `.bin`/`.cue`/`.chd` files) or **Choose disc files** to select your **pre-patched Castlevania: Symphony of the Night (Ultimate v1.5)** `.chd` file, or `.cue` and `.bin` files, from anywhere on internal storage or MicroSD. The app copies and indexes them into app-private storage once.
 3. **Recommended Handheld Settings**:
    - **Render scale**: `2x` (default for locked 60 FPS on Snapdragon 865 / Adreno 650; adjustable up to `4x` in the in-game Display menu).
    - **Aspect ratio**: `Fitting the device` (`AutoDevice`, default) for automatic `16:9` widescreen on RP5 or `4:3` on 4:3 handhelds, with manual `4:3 original` / `16:9 widescreen` overrides.
